@@ -255,7 +255,7 @@ export default function HeroCardStack({ initialProducts = [] }) {
               e.stopPropagation();
               cyclePrev();
             }}
-            className="absolute left-1.5 sm:-left-4 md:-left-5 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/95 text-stone-900 border border-stone-200/90 shadow-lg hover:shadow-xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center cursor-pointer group/btn backdrop-blur-md ring-2 ring-amber-500/10 hover:ring-amber-500/30"
+            className="absolute -left-14 sm:-left-14 md:-left-16 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/95 text-stone-900 border border-stone-200/90 shadow-lg hover:shadow-xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center cursor-pointer group/btn backdrop-blur-md ring-2 ring-amber-500/10 hover:ring-amber-500/30"
             aria-label="Previous 3D Creation Image"
             title="Previous Photo"
           >
@@ -288,7 +288,7 @@ export default function HeroCardStack({ initialProducts = [] }) {
               e.stopPropagation();
               cycleNext();
             }}
-            className="absolute right-1.5 sm:-right-4 md:-right-5 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/95 text-stone-900 border border-stone-200/90 shadow-lg hover:shadow-xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center cursor-pointer group/btn backdrop-blur-md ring-2 ring-amber-500/10 hover:ring-amber-500/30"
+            className="absolute -right-14 sm:-right-14 md:-right-16 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/95 text-stone-900 border border-stone-200/90 shadow-lg hover:shadow-xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center cursor-pointer group/btn backdrop-blur-md ring-2 ring-amber-500/10 hover:ring-amber-500/30"
             aria-label="Next 3D Creation Image"
             title="Next Photo"
           >
