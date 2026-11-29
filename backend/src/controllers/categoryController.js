@@ -1,6 +1,6 @@
 const Category = require("../models/Category");
 const Product = require("../models/Product");
-const { deleteUnusedServerFile } = require("../utils/fileCleanup");
+const { uploadSingle, deleteCloudinaryAsset } = require("../utils/cloudinary");
 
 /**
  * 1. GET ALL ACTIVE CATEGORIES (PUBLIC)
@@ -153,7 +153,7 @@ exports.createCategory = async (req, res) => {
 
     let finalImageUrl = "";
     if (req.file) {
-      finalImageUrl = `/uploads/categories/${req.file.filename}`;
+      finalImageUrl = await uploadSingle(req.file, "categories");
     } else if (image_url && typeof image_url === "string" && image_url.trim()) {
       finalImageUrl = image_url.trim();
     }
@@ -238,7 +238,7 @@ exports.updateCategory = async (req, res) => {
       removeImage === true;
 
     if (req.file) {
-      category.image_url = `/uploads/categories/${req.file.filename}`;
+      category.image_url = await uploadSingle(req.file, "categories");
     } else if (isExplicitRemove) {
       category.image_url = "";
     } else if (image_url !== undefined && typeof image_url === "string" && image_url.trim().length > 0) {
@@ -258,11 +258,9 @@ exports.updateCategory = async (req, res) => {
       );
     }
 
-    // Clean up old server image if it was replaced and is no longer referenced
+    // Clean up old image if it was replaced
     if (oldImageUrl && oldImageUrl !== category.image_url) {
-      deleteUnusedServerFile(oldImageUrl).catch((e) =>
-        console.warn("Cleanup old category image error:", e.message)
-      );
+      deleteCloudinaryAsset(oldImageUrl);
     }
 
     return res.status(200).json({
@@ -315,11 +313,9 @@ exports.deleteCategory = async (req, res) => {
     const oldImageUrl = category.image_url;
     await Category.findByIdAndDelete(id);
 
-    // Clean up category image file from server if no longer used
+    // Clean up category image file if on Cloudinary
     if (oldImageUrl) {
-      deleteUnusedServerFile(oldImageUrl).catch((e) =>
-        console.warn("Cleanup deleted category image error:", e.message)
-      );
+      deleteCloudinaryAsset(oldImageUrl);
     }
 
     return res.status(200).json({

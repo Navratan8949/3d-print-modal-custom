@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const Order = require("../models/Order");
 const Product = require("../models/Product");
 const { sendOrderEmails, sendOrderStatusEmail, sendInBackground } = require("../utils/sendMail");
+const { uploadMultiple } = require("../utils/cloudinary");
 
 const WHATSAPP_PHONE = process.env.WHATSAPP_PHONE || "916376145171";
 
@@ -84,7 +85,7 @@ exports.createOrder = async (req, res) => {
     // Attach uploaded reference photo if any
     let allPhotoUrls = [];
     if (req.files && req.files.length > 0) {
-      allPhotoUrls = req.files.map((file) => `/uploads/orders/${file.filename}`);
+      allPhotoUrls = await uploadMultiple(req.files, "orders");
       parsedItems = parsedItems.map((item, idx) => ({
         ...item,
         referencePhotoUrl: allPhotoUrls[idx] || allPhotoUrls[0] || null,
@@ -443,7 +444,7 @@ exports.updateOrderPhotos = async (req, res) => {
     }
 
     // Parse new uploaded files
-    const newPhotos = req.files ? req.files.map((f) => `/uploads/orders/${f.filename}`) : [];
+    const newPhotos = req.files && req.files.length > 0 ? await uploadMultiple(req.files, "orders") : [];
 
     // Combine photos (Max 5)
     const combinedPhotos = [...existingPhotos, ...newPhotos]

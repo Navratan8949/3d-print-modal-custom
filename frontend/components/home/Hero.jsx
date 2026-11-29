@@ -87,7 +87,7 @@ export default function Hero({ initialProducts = [] }) {
       <div className="absolute top-1/3 -right-20 w-80 sm:w-96 h-80 sm:h-96 rounded-full bg-orange-400/10 blur-3xl animate-pulse pointer-events-none duration-1000" />
 
       <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-6 sm:gap-y-8 lg:gap-x-10 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-y-6 sm:gap-y-8 lg:gap-x-10 items-start">
 
           {/* Block 1: Main Eyebrow & Headline (Appears top on mobile and desktop) */}
           <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1 space-y-4 lg:pr-6">
@@ -113,7 +113,7 @@ export default function Hero({ initialProducts = [] }) {
           </div>
 
           {/* Block 2: Interactive 3D Showcase Card Deck (Directly below headline on mobile; right column spanning rows on desktop) */}
-          <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 flex flex-col items-center justify-center py-2 lg:py-0 w-full">
+          <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 lg:self-center flex flex-col items-center justify-center py-2 lg:py-0 w-full">
             {/* Mobile swipe helper tag with real vector icon */}
             <div className="sm:hidden mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-900/90 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20 shadow-2xs">
               <Layers className="w-3 h-3 text-amber-700 shrink-0" />
