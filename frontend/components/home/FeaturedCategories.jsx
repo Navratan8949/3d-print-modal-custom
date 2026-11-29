@@ -53,7 +53,7 @@ export default function FeaturedCategories() {
               className="group relative flex flex-col justify-between rounded-2xl bg-white border border-stone-200 shadow-xs hover:shadow-xl hover:border-amber-400/80 transition-all duration-300 hover:-translate-y-1.5 overflow-hidden"
             >
               {/* Visual Header: Auto height uncropped category image */}
-              <div className="relative w-full overflow-hidden bg-stone-100/70 flex items-center justify-center min-h-[200px] sm:min-h-[240px]">
+              <div className="relative w-full overflow-hidden bg-white flex items-center justify-center min-h-[190px] sm:min-h-[220px]">
                 <img
                   src={resolveProductImage(category.image_url)}
                   alt={category.name}

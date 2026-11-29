@@ -41,7 +41,6 @@ function StackCard({ product, index, total, onSendToBack }) {
   };
 
   const depth = total - 1 - index;
-
   return (
     <motion.div
       className={`${isFront ? "relative w-full h-auto cursor-pointer" : "absolute inset-0 pointer-events-none"
@@ -84,7 +83,7 @@ function StackCard({ product, index, total, onSendToBack }) {
         <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between pointer-events-none">
           <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-amber-800 shadow-xs border border-amber-200 uppercase tracking-wider">
             <Sparkles className="w-3 h-3 text-amber-600" />
-            <span>{product.tag}</span>
+            <span>{product.category}</span>
           </span>
           <span className="rounded-full bg-stone-900 px-2.5 py-1 text-[10px] font-extrabold text-white shadow-xs">
             {product.price}
@@ -98,7 +97,7 @@ function StackCard({ product, index, total, onSendToBack }) {
             if (!isFront) e.preventDefault();
             e.stopPropagation();
           }}
-          className={`relative w-full block overflow-hidden bg-stone-50 ${isFront ? "cursor-pointer" : "flex-1"}`}
+          className={`relative w-full block overflow-hidden bg-white ${isFront ? "cursor-pointer" : "flex-1"}`}
           title={`View details for ${product.name}`}
         >
           <img
@@ -247,16 +246,16 @@ export default function HeroCardStack({ initialProducts = [] }) {
       onMouseLeave={() => setIsPaused(false)}
     >
       {/* 3D Card Stack Stage with Centered Layout & Non-Clipped Move Icon Buttons */}
-      <div className="relative flex items-center justify-center w-full px-7 sm:px-9">
-        <div className="relative w-[270px] xs:w-[290px] sm:w-[320px] md:w-[340px] max-w-[calc(100vw-5rem)]">
-          {/* Previous Image Move Button (Left) */}
+      <div className="relative flex items-center justify-center w-full px-5 sm:px-8">
+        <div className="relative w-[270px] xs:w-[290px] sm:w-[320px] md:w-[340px] max-w-[calc(100vw-3.5rem)]">
+          {/* Previous Image Move Button (Left) - Embedded safe on mobile, floating on desktop */}
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               cyclePrev();
             }}
-            className="absolute -left-4 sm:-left-6 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white text-stone-900 border-2 border-stone-200/90 shadow-xl hover:shadow-2xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center cursor-pointer group/btn backdrop-blur-md ring-4 ring-amber-500/15 hover:ring-amber-500/35"
+            className="absolute left-1.5 sm:-left-4 md:-left-5 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/95 text-stone-900 border border-stone-200/90 shadow-lg hover:shadow-xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center cursor-pointer group/btn backdrop-blur-md ring-2 ring-amber-500/10 hover:ring-amber-500/30"
             aria-label="Previous 3D Creation Image"
             title="Previous Photo"
           >
@@ -282,14 +281,14 @@ export default function HeroCardStack({ initialProducts = [] }) {
             ))}
           </motion.div>
 
-          {/* Next Image Move Button (Right) */}
+          {/* Next Image Move Button (Right) - Embedded safe on mobile, floating on desktop */}
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               cycleNext();
             }}
-            className="absolute -right-4 sm:-right-6 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white text-stone-900 border-2 border-stone-200/90 shadow-xl hover:shadow-2xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center cursor-pointer group/btn backdrop-blur-md ring-4 ring-amber-500/15 hover:ring-amber-500/35"
+            className="absolute right-1.5 sm:-right-4 md:-right-5 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/95 text-stone-900 border border-stone-200/90 shadow-lg hover:shadow-xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center cursor-pointer group/btn backdrop-blur-md ring-2 ring-amber-500/10 hover:ring-amber-500/30"
             aria-label="Next 3D Creation Image"
             title="Next Photo"
           >
@@ -299,12 +298,12 @@ export default function HeroCardStack({ initialProducts = [] }) {
       </div>
 
       {/* Clean Centered Scroll Status Points / Indicator Dots with Move Buttons */}
-      <div className="mt-5 flex items-center justify-center gap-2.5 w-full py-2">
+      <div className="mt-4 sm:mt-5 flex items-center justify-center gap-2.5 w-full py-1">
         <button
           type="button"
           onClick={cyclePrev}
-          className="p-1 rounded-full text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors cursor-pointer"
-          aria-label="Previous Image"
+          className="p-1 rounded-full text-stone-400 hover:text-amber-700 hover:bg-stone-100 transition-colors cursor-pointer"
+          aria-label="Previous image"
           title="Previous"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -339,8 +338,8 @@ export default function HeroCardStack({ initialProducts = [] }) {
         <button
           type="button"
           onClick={cycleNext}
-          className="p-1 rounded-full text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors cursor-pointer"
-          aria-label="Next Image"
+          className="p-1 rounded-full text-stone-400 hover:text-amber-700 hover:bg-stone-100 transition-colors cursor-pointer"
+          aria-label="Next image"
           title="Next"
         >
           <ChevronRight className="w-4 h-4" />

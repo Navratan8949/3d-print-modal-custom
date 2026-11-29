@@ -55,7 +55,7 @@ export default function ProductCard({ product }) {
       {/* Top Image Container: Auto height uncropped product image */}
       <Link
         href={`/products/${product.slug}`}
-        className="relative block w-full overflow-hidden bg-stone-100/70 flex items-center justify-center min-h-[220px] sm:min-h-[260px]"
+        className="relative block w-full overflow-hidden bg-white flex items-center justify-center min-h-[200px] sm:min-h-[240px]"
       >
         <img
           src={resolveProductImage(product.image_url || product.images?.[0])}

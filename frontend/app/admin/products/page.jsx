@@ -670,7 +670,7 @@ export default function AdminProductsPage() {
                           }`}
                         title="Click to toggle Stock Status"
                       >
-                        {inStock ? `In Stock (${prod.currentStock || "✓"})` : "Out of Stock"}
+                        {inStock ? `${prod.currentStock}` : "Out of Stock"}
                       </button>
                     </div>
 
@@ -813,8 +813,8 @@ export default function AdminProductsPage() {
             </div>
 
             {/* Modal Body: Scrollable Two-Column Layout */}
-            <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto flex flex-col justify-between">
-              <div className="p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0 overflow-hidden">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
                 {/* ======================================================== */}
                 {/* LEFT COLUMN: IMAGE STUDIO & MEDIA MANAGER (5 COLS) */}
                 {/* ======================================================== */}
@@ -1423,8 +1423,8 @@ export default function AdminProductsPage() {
                 </div>
               </div>
 
-              {/* Modal Sticky Footer */}
-              <div className="p-4 sm:p-5 bg-stone-50 border-t border-stone-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+              {/* Modal Sticky Anchored Footer */}
+              <div className="p-4 sm:p-5 bg-stone-50/95 backdrop-blur-md border-t border-stone-200 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] z-20">
                 <div className="flex items-center gap-2 text-xs text-stone-500">
                   <span className="font-semibold text-stone-800">
                     {form.name || "Untitled Creation"}

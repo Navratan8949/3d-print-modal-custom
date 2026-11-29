@@ -1,7 +1,7 @@
 const Product = require("../models/Product");
 const path = require("path");
 const fs = require("fs");
-const { deleteUnusedServerFile, deleteUnusedServerFiles } = require("../utils/fileCleanup");
+const { uploadMultiple, deleteCloudinaryAsset } = require("../utils/cloudinary");
 
 // Helper to strictly sanitize image URLs to plain strings
 const sanitizeImageUrl = (img) => {
@@ -289,7 +289,7 @@ exports.createProduct = async (req, res) => {
     }
 
     const uploadedList = (req.files && req.files.length > 0)
-      ? req.files.map((file) => `/uploads/products/${file.filename}`)
+      ? await uploadMultiple(req.files, "products")
       : [];
 
     const primaryCoverSource = req.body.primaryCoverSource; // "new" | "existing"
@@ -514,7 +514,7 @@ exports.updateProduct = async (req, res) => {
 
       // Uploaded new images from req.files
       const newUploadedImages = (req.files && req.files.length > 0)
-        ? req.files.map((file) => `/uploads/products/${file.filename}`)
+        ? await uploadMultiple(req.files, "products")
         : [];
 
       const primaryCoverSource = req.body.primaryCoverSource; // "new" | "existing"
@@ -549,13 +549,13 @@ exports.updateProduct = async (req, res) => {
       }
       await product.save();
 
-      // Clean up removed images that are no longer used by any product or category
+      // Clean up removed images from Cloudinary
       const activeImages = new Set([product.image_url, ...(product.images || [])]);
       const removedImages = oldImages.filter((img) => !activeImages.has(img));
       if (removedImages.length > 0) {
-        deleteUnusedServerFiles(removedImages).catch((e) =>
-          console.warn("Cleanup unused product images error:", e.message)
-        );
+        for (const img of removedImages) {
+          deleteCloudinaryAsset(img);
+        }
       }
     } else {
       // Non-image update (e.g. stock, price, status, title): Never wipe out existing images!
@@ -611,11 +611,11 @@ exports.deleteProduct = async (req, res) => {
 
     await Product.findByIdAndDelete(product._id);
 
-    // Clean up server images if no other product/category uses them
+    // Clean up images from Cloudinary
     if (productImages.length > 0) {
-      deleteUnusedServerFiles(productImages).catch((e) =>
-        console.warn("Cleanup deleted product images error:", e.message)
-      );
+      for (const img of productImages) {
+        deleteCloudinaryAsset(img);
+      }
     }
 
     return res.status(200).json({
@@ -729,11 +729,9 @@ exports.deleteProductImage = async (req, res) => {
 
     await product.save();
 
-    // Check if any other product/category uses this image before unlinking
+    // Clean up image from Cloudinary if applicable
     if (typeof imageUrl === "string") {
-      deleteUnusedServerFile(imageUrl).catch((e) =>
-        console.warn("Cleanup deleted product image error:", e.message)
-      );
+      deleteCloudinaryAsset(imageUrl);
     }
 
     return res.status(200).json({
