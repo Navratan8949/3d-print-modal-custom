@@ -17,31 +17,6 @@ const getSenderDetails = () => {
   ).trim();
 };
 
-// Singleton Gmail SMTP Transporter Fallback
-let cachedNodemailerTransporter = null;
-const getNodemailerTransporter = () => {
-  if (cachedNodemailerTransporter) return cachedNodemailerTransporter;
-  try {
-    const nodemailer = require("nodemailer");
-    cachedNodemailerTransporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST || "smtp.gmail.com",
-      port: Number(process.env.SMTP_PORT || 465),
-      secure: true,
-      auth: {
-        user: process.env.SMTP_USER || "prime3dprintinglab@gmail.com",
-        pass: (process.env.SMTP_PASS || "ordfiripqxfgclfk").replace(/\s+/g, ""),
-      },
-      tls: {
-        rejectUnauthorized: false,
-      },
-    });
-    return cachedNodemailerTransporter;
-  } catch (e) {
-    console.warn("Nodemailer not loaded for fallback:", e.message);
-    return null;
-  }
-};
-
 /**
  * Non-blocking Background Email Dispatcher
  */
@@ -60,55 +35,31 @@ const sendInBackground = (fn, label = "Email Task") => {
 exports.sendInBackground = sendInBackground;
 
 /**
- * Intelligent Hybrid Email Sender Helper
- * Tries Resend first; if restricted/unverified, automatically falls back to Gmail SMTP
+ * Resend Email Sender Helper
  */
 const sendResendEmail = async ({ to, subject, html, text }) => {
+  if (!resend) {
+    throw new Error("Resend client not configured (RESEND_API_KEY missing)");
+  }
+
   const recipients = Array.isArray(to) ? to : [to];
+  const from = getSenderDetails();
+  const { data, error } = await resend.emails.send({
+    from,
+    to: recipients,
+    subject,
+    html,
+    text,
+  });
 
-  // 1. Try Resend
-  if (resend) {
-    try {
-      const from = getSenderDetails();
-      const { data, error } = await resend.emails.send({
-        from,
-        to: recipients,
-        subject,
-        html,
-        text,
-      });
-
-      if (!error && data) {
-        console.log(`[RESEND SUCCESS] Dispatched to ${recipients.join(", ")} (ID: ${data.id})`);
-        return data;
-      }
-
-      console.warn(`[RESEND NOTICE] ${error?.message || "Resend failed"}. Falling back to Gmail SMTP...`);
-    } catch (err) {
-      console.warn(`[RESEND NOTICE] ${err.message}. Falling back to Gmail SMTP...`);
-    }
+  if (error || !data) {
+    const errMsg = error?.message || "Resend delivery failed";
+    console.error(`[RESEND ERROR] Failed to send email to ${recipients.join(", ")}: ${errMsg}`);
+    throw new Error(errMsg);
   }
 
-  // 2. Fallback to Gmail SMTP (Ensures 100% delivery to any customer)
-  const transporter = getNodemailerTransporter();
-  if (transporter) {
-    try {
-      const info = await transporter.sendMail({
-        from: '"Prime 3D Printing Lab" <prime3dprintinglab@gmail.com>',
-        to: recipients.join(", "),
-        subject,
-        html,
-        text,
-      });
-      console.log(`[GMAIL SMTP SUCCESS] Delivered to ${recipients.join(", ")} (MessageId: ${info.messageId})`);
-      return info;
-    } catch (smtpErr) {
-      console.error(`[SMTP ERROR] Failed to send email to ${recipients.join(", ")}:`, smtpErr.message);
-      throw smtpErr;
-    }
-  }
-
-  throw new Error("No active email transporter available");
+  console.log(`[RESEND SUCCESS] Dispatched to ${recipients.join(", ")} (ID: ${data.id})`);
+  return data;
 };
 
 /**

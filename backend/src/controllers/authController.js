@@ -257,7 +257,7 @@ exports.getCurrentUser = async (req, res) => {
 };
 
 // ==========================================
-// FORGOT PASSWORD (OTP & LINK VIA NODEMAILER)
+// FORGOT PASSWORD (OTP & LINK VIA RESEND)
 // ==========================================
 exports.forgotPassword = async (req, res) => {
   try {

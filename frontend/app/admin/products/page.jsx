@@ -45,7 +45,9 @@ export default function AdminProductsPage() {
   const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
+  const searchInputRef = useRef(null);
 
   // Modal State for Adding / Editing Product
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -530,7 +532,34 @@ export default function AdminProductsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Search & Category Filter Toggle Icon Button */}
+          <button
+            type="button"
+            onClick={() => {
+              setIsSearchOpen((prev) => {
+                const next = !prev;
+                if (next) {
+                  setTimeout(() => searchInputRef.current?.focus(), 50);
+                }
+                return next;
+              });
+            }}
+            className={`relative p-2.5 rounded-xl border text-xs font-semibold transition-all shadow-2xs cursor-pointer flex items-center justify-center ${
+              isSearchOpen || searchTerm || categoryFilter !== "all"
+                ? "bg-amber-50 border-amber-400 text-amber-800 hover:bg-amber-100"
+                : "bg-white border-stone-200 text-stone-700 hover:bg-stone-50"
+            }`}
+            title={isSearchOpen ? "Hide Search & Category Filter" : "Open Search & Category Filter"}
+            aria-label="Toggle Search and Category Filter"
+            aria-expanded={isSearchOpen}
+          >
+            {isSearchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
+            {!isSearchOpen && (searchTerm || categoryFilter !== "all") && (
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-600 ring-2 ring-white" />
+            )}
+          </button>
+
           {/* Manage Categories Link */}
           <Link
             href="/admin/categories"
@@ -551,41 +580,57 @@ export default function AdminProductsPage() {
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-stone-200/90 shadow-2xs">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            fetchProducts();
-          }}
-          className="relative flex-1 min-w-[200px]"
-        >
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search products by title, SKU, or tags..."
-            className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-900 focus:bg-white focus:outline-hidden focus:border-amber-600"
-          />
-          <Search className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-2.5" />
-        </form>
-
-        <div className="flex items-center gap-2">
-          {/* Dynamic Categories Dropdown */}
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-200 text-xs font-medium text-stone-700 focus:bg-white focus:outline-hidden focus:border-amber-600 cursor-pointer"
+      {/* Collapsible Filter and Search Bar (Hidden by default until toggled) */}
+      {isSearchOpen && (
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-stone-200/90 shadow-2xs animate-in fade-in slide-in-from-top-2 duration-200">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              fetchProducts();
+            }}
+            className="relative flex-1 min-w-[200px]"
           >
-            <option value="all">All Categories ({categories.length})</option>
-            {categories.map((c) => (
-              <option key={c.id || c.slug} value={c.slug || c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search products by title, SKU, or tags..."
+              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-900 focus:bg-white focus:outline-hidden focus:border-amber-600"
+            />
+            <Search className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-2.5" />
+          </form>
+
+          <div className="flex items-center gap-2">
+            {/* Dynamic Categories Dropdown */}
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-200 text-xs font-medium text-stone-700 focus:bg-white focus:outline-hidden focus:border-amber-600 cursor-pointer"
+            >
+              <option value="all">All Categories ({categories.length})</option>
+              {categories.map((c) => (
+                <option key={c.id || c.slug} value={c.slug || c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+
+            {(searchTerm || categoryFilter !== "all") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm("");
+                  setCategoryFilter("all");
+                }}
+                className="px-2.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-medium transition-colors cursor-pointer"
+              >
+                Reset
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {error && (
         <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">

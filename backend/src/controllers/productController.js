@@ -178,19 +178,34 @@ exports.getProductBySlugOrId = async (req, res) => {
       });
     }
 
-    // Also fetch 4 related products from the same category
-    const related = await Product.find({
-      categoryId: product.categoryId,
-      _id: { $ne: product._id },
-      status: "active",
-    })
-      .limit(4)
-      .select("id sku slug name price originalPrice image_url images category rating review_count");
+    // Also fetch up to 8 related products from the same category
+    const categoryMatchers = [];
+    if (product.categoryId) {
+      categoryMatchers.push({ categoryId: product.categoryId });
+    }
+    if (product.category) {
+      const escapedCategory = String(product.category)
+        .trim()
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      categoryMatchers.push({ category: new RegExp(`^${escapedCategory}$`, "i") });
+    }
+
+    const related = categoryMatchers.length > 0
+      ? await Product.find({
+          $or: categoryMatchers,
+          _id: { $ne: product._id },
+          status: "active",
+        })
+          .sort({ is_featured: -1, createdAt: -1 })
+          .limit(8)
+          .select("id sku slug name price originalPrice shortDescription image_url images category categoryId isCustomizable customizationType rating review_count")
+      : [];
 
     return res.status(200).json({
       success: true,
       product,
       related,
+      relatedProducts: related,
     });
   } catch (error) {
     console.error("Get product error:", error);

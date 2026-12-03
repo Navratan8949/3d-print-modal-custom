@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Trash2, Plus, Minus, Camera } from "lucide-react";
-import ProductVisual from "@/components/products/ProductVisual";
+import { resolveProductImage, handleImageError } from "@/lib/imageUtils";
 
 export default function CartItem({ item, onUpdateQuantity, onRemove, onClose }) {
   const customizationEntries = Object.entries(item.customization || {}).filter(
@@ -15,19 +15,27 @@ export default function CartItem({ item, onUpdateQuantity, onRemove, onClose }) 
     item.referencePhotos?.[0]?.url ||
     item.referencePhotos?.[0]?.preview;
 
+  const productHref = item.slug ? `/products/${item.slug}` : item.id ? `/products/${item.id}` : "/shop";
+  const productImgSrc = resolveProductImage(
+    item.image ||
+      item.image_url ||
+      (Array.isArray(item.images) ? item.images[0] : "") ||
+      photoSrc
+  );
+
   return (
     <div className="flex gap-4 p-4 border border-stone-200/80 rounded-xl bg-white shadow-2xs hover:border-amber-200 transition-colors">
       {/* Product Image / Visual */}
       <Link
-        href={`/products/${item.slug}`}
-        onClick={onClose}
-        className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-stone-100 group"
+        href={productHref}
+        onClick={() => onClose?.()}
+        className="relative block h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-white border border-stone-200/80 group"
       >
-        <ProductVisual
-          src={item.image || item.image_url}
-          imageKey={item.imageKey}
-          alt={item.name}
-          aspectRatio="1/1"
+        <img
+          src={productImgSrc}
+          alt={item.name || "3D Printed Product"}
+          onError={(e) => handleImageError(e)}
+          className="h-full w-full object-contain p-1 transition-transform duration-300 group-hover:scale-105"
         />
       </Link>
 
@@ -36,8 +44,8 @@ export default function CartItem({ item, onUpdateQuantity, onRemove, onClose }) 
         <div>
           <div className="flex items-start justify-between gap-2">
             <Link
-              href={`/products/${item.slug}`}
-              onClick={onClose}
+              href={productHref}
+              onClick={() => onClose?.()}
               className="text-sm font-semibold text-stone-900 hover:text-amber-600 transition-colors line-clamp-1"
             >
               {item.name}

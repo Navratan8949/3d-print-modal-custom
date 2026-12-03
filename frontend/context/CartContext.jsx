@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useEffect } from "react";
 import { createCartWhatsAppUrl } from "@/lib/whatsapp";
+import { DEFAULT_PLACEHOLDER_IMAGE, resolveProductImage } from "@/lib/imageUtils";
 
 const CartContext = createContext(null);
 
@@ -17,7 +18,23 @@ export function CartProvider({ children }) {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
-        setCart(JSON.parse(stored));
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          setCart(
+            parsed.map((item) => {
+              const rawImg = item.image || item.image_url || (Array.isArray(item.images) ? item.images[0] : "");
+              const safeImg =
+                !rawImg || rawImg.includes("fullbody-figurine-hero.jpeg")
+                  ? DEFAULT_PLACEHOLDER_IMAGE
+                  : resolveProductImage(rawImg);
+              return {
+                ...item,
+                image: safeImg,
+                image_url: safeImg,
+              };
+            })
+          );
+        }
       }
     } catch (e) {
       console.error("Failed to load cart from localStorage", e);
@@ -46,16 +63,23 @@ export function CartProvider({ children }) {
       if (existingIndex > -1) {
         const updated = [...prevCart];
         updated[existingIndex].quantity += quantity;
+        if (product.image_url || product.images?.[0] || product.image) {
+          const freshImg = resolveProductImage(product.image_url || product.images?.[0] || product.image);
+          updated[existingIndex].image = freshImg;
+          updated[existingIndex].image_url = freshImg;
+        }
         return updated;
       } else {
-        const imgUrl =
+        const rawImg =
           product.image_url ||
-          (product.images && product.images[0]) ||
+          (Array.isArray(product.images) && product.images[0]) ||
           product.image ||
-          "/images/products/fullbody-figurine-hero.jpeg";
+          DEFAULT_PLACEHOLDER_IMAGE;
+        const imgUrl = resolveProductImage(rawImg);
+        const productId = product.id || product._id;
         const newItem = {
-          cartId: `${product.id}-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
-          id: product.id,
+          cartId: `${productId}-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+          id: productId,
           sku: product.sku || "",
           slug: product.slug || "",
           name: product.name,
