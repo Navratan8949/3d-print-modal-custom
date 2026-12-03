@@ -47,7 +47,7 @@ async function fetchProduct(slug) {
       if (data && data.product) {
         return {
           product: data.product,
-          related: data.relatedProducts || [],
+          related: data.relatedProducts || data.related || [],
         };
       }
     }
@@ -303,7 +303,7 @@ export default async function ProductDetailPage({ params }) {
   const relatedProducts = data?.related || [];
 
   return (
-    <div className="py-8 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+    <div className="py-6 sm:py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
       {/* Google Rich Snippets JSON-LD Schemas */}
       <script
         type="application/ld+json"
@@ -317,23 +317,23 @@ export default async function ProductDetailPage({ params }) {
       {/* Interactive Product Details Showcase */}
       <ProductDetailView product={product} />
 
-      {/* Complementary & Related Products */}
+      {/* Complementary & Related Category Products */}
       {relatedProducts.length > 0 && (
         <div className="border-t border-stone-200/80 pt-12 space-y-8">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <div>
               <span className="text-xs font-bold text-amber-700 uppercase tracking-wider block">
-                More Creations
+                More in {product.category || "This Category"}
               </span>
               <h2 className="text-xl sm:text-2xl font-serif font-bold text-stone-900 mt-1">
-                You May Also Like
+                Related Products
               </h2>
             </div>
             <Link
-              href="/shop"
-              className="text-xs sm:text-sm font-semibold text-amber-700 hover:text-amber-800 flex items-center gap-1"
+              href={product.categoryId ? `/shop?category=${encodeURIComponent(product.categoryId)}` : "/shop"}
+              className="text-xs sm:text-sm font-semibold text-amber-700 hover:text-amber-800 flex items-center gap-1 shrink-0"
             >
-              <span>Explore Full Catalog</span>
+              <span>Explore Full Category</span>
               <ArrowLeft className="w-3.5 h-3.5 rotate-180" />
             </Link>
           </div>

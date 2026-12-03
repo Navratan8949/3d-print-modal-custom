@@ -29,7 +29,7 @@ import {
 import { useCart } from "@/context/CartContext";
 import { createProductWhatsAppUrl } from "@/lib/whatsapp";
 import { ordersAPI } from "@/lib/api";
-import { resolveProductImage, handleImageError } from "@/lib/imageUtils";
+import { resolveProductImage, handleImageError, DEFAULT_PLACEHOLDER_IMAGE } from "@/lib/imageUtils";
 
 export default function ProductDetailView({ product }) {
   const router = useRouter();
@@ -39,7 +39,7 @@ export default function ProductDetailView({ product }) {
   const images =
     product.images && product.images.length > 0
       ? product.images
-      : [product.image_url || "/images/products/fullbody-figurine-hero.jpeg"];
+      : [product.image_url || DEFAULT_PLACEHOLDER_IMAGE];
 
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const selectedImage = images[selectedImageIndex] || images[0];
@@ -86,18 +86,29 @@ export default function ProductDetailView({ product }) {
     }
   }, [product.availableOptions?.finishes, product.material]);
 
-  // Dynamic pricing: larger sizes add modest tiered pricing
-  const basePrice = product.price || 999;
-  const sizePriceMultiplier =
-    selectedSize && (selectedSize.includes("Large") || selectedSize.includes("Medium") || selectedSize.includes("18") || selectedSize.includes("20"))
-      ? 1.25
-      : selectedSize && (selectedSize.includes("Grand") || selectedSize.includes("25") || selectedSize.includes("30"))
-        ? 1.5
+  // Base price always matches catalog/home price for the default (first) or single size option.
+  // Tiered multiplier applies only if customer explicitly upgrades to a larger optional size tier.
+  const basePrice = Number(product.price) || 999;
+  const isBaseSizeSelected =
+    sizeOptions.length <= 1 || !selectedSize || selectedSize === sizeOptions[0];
+  const sizePriceMultiplier = isBaseSizeSelected
+    ? 1
+    : selectedSize.includes("Grand") || selectedSize.includes("25") || selectedSize.includes("30")
+      ? 1.5
+      : selectedSize.includes("Large") || selectedSize.includes("Medium") || selectedSize.includes("18") || selectedSize.includes("20")
+        ? 1.25
         : 1;
 
   const currentUnitPrice = Math.round(basePrice * sizePriceMultiplier);
-  const currentOriginalUnitPrice = Math.round((product.originalPrice || basePrice * 1.35) * sizePriceMultiplier);
-  const discountPercent = Math.round(((currentOriginalUnitPrice - currentUnitPrice) / currentOriginalUnitPrice) * 100);
+  const hasValidOriginalPrice =
+    Number(product.originalPrice) > 0 && Number(product.originalPrice) > basePrice;
+  const currentOriginalUnitPrice = hasValidOriginalPrice
+    ? Math.round(Number(product.originalPrice) * sizePriceMultiplier)
+    : 0;
+  const discountPercent =
+    currentOriginalUnitPrice > currentUnitPrice
+      ? Math.round(((currentOriginalUnitPrice - currentUnitPrice) / currentOriginalUnitPrice) * 100)
+      : 0;
 
   // Etsy Personalization Box state
   const [personalizationText, setPersonalizationText] = useState("");
@@ -245,45 +256,6 @@ export default function ProductDetailView({ product }) {
 
   return (
     <div className="space-y-12 pb-28 sm:pb-0">
-      {/* Top Header: Breadcrumbs & Prev/Next Product Chevrons */}
-      <div className="hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-stone-500 pb-4 border-b border-stone-200">
-        <div className="flex items-center gap-2 flex-wrap">
-          <Link href="/" className="hover:text-amber-700 transition-colors">
-            Home
-          </Link>
-          <span>/</span>
-          <Link href="/shop" className="hover:text-amber-700 transition-colors">
-            Catalog
-          </Link>
-          <span>/</span>
-          <Link
-            href={`/shop?category=${product.categoryId || ""}`}
-            className="hover:text-amber-700 transition-colors capitalize"
-          >
-            {product.category}
-          </Link>
-          <span>/</span>
-          <span className="text-stone-900 font-semibold truncate max-w-[200px]">
-            {product.name}
-          </span>
-        </div>
-
-        {/* Product Navigation */}
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="bg-stone-100 text-stone-700 font-bold px-2.5 py-1 rounded-md text-[11px] tabular-nums">
-            Item ID: #{product.id}
-          </span>
-
-          <Link
-            href="/shop"
-            className="px-2.5 py-1 hover:bg-stone-100 rounded-lg text-stone-600 hover:text-stone-900 border border-stone-200 transition-colors flex items-center gap-1 text-[11px] font-semibold bg-white shadow-2xs"
-          >
-            <span>All Creations</span>
-            <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
-          </Link>
-        </div>
-      </div>
-
       {/* Main 2-Column Product Detail Layout (Etsy Pattern) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
         {/* Left Column: Multi-Image Showcase & Studio Trust */}
@@ -739,7 +711,7 @@ export default function ProductDetailView({ product }) {
                 </span>
                 <span className="flex items-center gap-1.5">
                   <RefreshCw className="w-4 h-4 text-blue-600" />
-                  <span>Free Transit Damage Replacement</span>
+                  <span>No Transit Damage Replacement</span>
                 </span>
               </div>
             </div>
